@@ -120,7 +120,21 @@ local function on_filetype(args)
 
   for k, v in pairs(cfgs) do
     vim.lsp.config[k] = v
-    vim.lsp.start(v, { bufnr = args.buf })
+    if type(v.root_dir) == 'function' then
+      -- vim.lsp.start doesn't understand root_dir(bufnr, on_dir); resolve it here
+      local root_fn = v.root_dir
+      root_fn(args.buf, function(dir)
+        local resolved = vim.deepcopy(v)
+        resolved.root_dir = dir
+        vim.schedule(function()
+          if vim.api.nvim_buf_is_valid(args.buf) then
+            vim.lsp.start(resolved, { bufnr = args.buf })
+          end
+        end)
+      end)
+    else
+      vim.lsp.start(v, { bufnr = args.buf })
+    end
   end
 end
 
