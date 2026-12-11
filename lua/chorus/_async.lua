@@ -277,7 +277,8 @@ end
 
 --- @param tasks chorus.async.Task[]
 function M.Reactor:drain(tasks)
-  if M.current() then
+  local cur = M.current()
+  if cur and vim.tbl_contains(tasks, cur) then
     error("Attempt to drain reactor from within task")
   end
 

@@ -368,7 +368,7 @@ function M.lazy(delayed)
   end
   if delayed then
     return util.delay(function()
-      if not cur.done and not async.current() then
+      if not cur.done and async.current() ~= cur then
         state.need[cur] = true
         state.reactor:schedule(cur)
         state.reactor:drain { cur }
